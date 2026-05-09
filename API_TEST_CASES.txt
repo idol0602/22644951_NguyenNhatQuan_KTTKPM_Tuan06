@@ -1,0 +1,311 @@
+====================================
+AUTHSERVICE API TESTING WITH POSTMAN
+====================================
+
+BASE URL: http://localhost:8082
+
+====================================
+1. REGISTER - Đăng ký tài khoản mới
+====================================
+Method: POST
+URL: http://localhost:8082/api/register
+
+Headers:
+Content-Type: application/json
+
+Body (JSON):
+{
+  "username": "testuser",
+  "password": "password123",
+  "fullName": "Test User",
+  "email": "testuser@example.com",
+  "role": "USER"
+}
+
+Expected Response (Status 200):
+{
+  "status": "success",
+  "accessToken": null,
+  "user": {
+    "id": 3,
+    "username": "testuser",
+    "fullName": "Test User",
+    "email": "testuser@example.com",
+    "role": "USER"
+  },
+  "message": "User registered successfully"
+}
+
+Test Cases:
+- ✓ Register with valid data
+- ✗ Register with duplicate username (should fail)
+- ✗ Register with empty fields (should fail)
+
+
+====================================
+2. LOGIN - Đăng nhập với tài khoản
+====================================
+Method: POST
+URL: http://localhost:8082/api/login
+
+Headers:
+Content-Type: application/json
+
+Body (JSON):
+    {
+      "username": "admin",
+      "password": "password"
+    }
+
+Expected Response (Status 200):
+{
+  "status": "success",
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "username": "admin",
+    "fullName": "Admin User",
+    "email": "admin@example.com",
+    "role": "ADMIN"
+  },
+  "message": "Login successful"
+}
+
+Test Cases:
+- ✓ Login with admin credentials
+  Body: {"username": "admin", "password": "password"}
+
+- ✓ Login with user credentials
+  Body: {"username": "user", "password": "password"}
+
+- ✗ Login with wrong password (should fail)
+  Body: {"username": "admin", "password": "wrongpassword"}
+  Expected Error: "Invalid password"
+
+- ✗ Login with non-existent user (should fail)
+  Body: {"username": "nonexistent", "password": "password"}
+  Expected Error: "User not found"
+
+- ✗ Login with empty username (should fail)
+  Body: {"username": "", "password": "password"}
+
+
+====================================
+3. LOGOUT - Đăng xuất
+====================================
+Method: POST
+URL: http://localhost:8082/api/logout
+
+Headers:
+Content-Type: application/json
+Authorization: Bearer <accessToken>
+
+IMPORTANT:
+- In Postman, go to "Authorization" tab
+- Select "Bearer Token" from dropdown
+- Paste the accessToken value (from login response) into the Token field
+- OR add Header: Authorization: Bearer <accessToken>
+
+Example (using Headers tab):
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJhZG1pbiIsImlhdCI6MTc0NDk2MjcwMywiZXhwIjoxNzQ0OTQ5MzAzfQ...
+
+Body: (empty)
+
+Expected Response (Status 200):
+{
+  "status": "success",
+  "accessToken": null,
+  "user": {
+    "id": 1,
+    "username": "admin",
+    "fullName": "Admin User",
+    "email": "admin@example.com",
+    "role": "ADMIN"
+  },
+  "message": "Logged out successfully"
+}
+
+Test Cases:
+- ✓ Logout with valid token (use token from login response)
+- ✗ Logout without token (should fail with 401)
+- ✗ Logout with invalid token (should fail with 401)
+
+
+====================================
+3.5. GET CURRENT USER - Lấy thông tin user hiện tại
+====================================
+Method: GET
+URL: http://localhost:8082/api/me
+
+Headers:
+Authorization: Bearer <accessToken>
+
+IMPORTANT:
+- In Postman, go to "Authorization" tab
+- Select "Bearer Token" from dropdown
+- Paste the accessToken value (from login response) into the Token field
+
+Body: (empty, no body needed for GET request)
+
+Expected Response (Status 200):
+{
+  "status": "success",
+  "accessToken": null,
+  "user": {
+    "id": 1,
+    "username": "admin",
+    "fullName": "Admin User",
+    "email": "admin@example.com",
+    "role": "ADMIN"
+  },
+  "message": "User information retrieved successfully"
+}
+
+Test Cases:
+- ✓ Get current user info with valid token
+- ✗ Get current user without token (should fail with 401)
+- ✗ Get current user with invalid token (should fail with 401)
+
+
+====================================
+4. GET ALL USERS - Lấy danh sách tất cả người dùng
+====================================
+Method: GET
+URL: http://localhost:8082/api/users
+
+Headers:
+Authorization: Bearer <accessToken>
+
+IMPORTANT:
+- In Postman, go to "Authorization" tab
+- Select "Bearer Token" from dropdown
+- Paste the accessToken value (from login response) into the Token field
+
+Body: (empty, no body needed for GET request)
+
+Expected Response (Status 200):
+[
+  {
+    "id": 1,
+    "username": "admin",
+    "password": "$2a$10$...",
+    "fullName": "Admin User",
+    "email": "admin@example.com",
+    "role": "ADMIN",
+    "createdAt": "2026-04-07T18:00:00"
+  },
+  {
+    "id": 2,
+    "username": "user",
+    "password": "$2a$10$...",
+    "fullName": "Normal User",
+    "email": "user@example.com",
+    "role": "USER",
+    "createdAt": "2026-04-07T18:00:00"
+  }
+]
+
+Test Cases:
+- ✓ Get all users with valid token
+- ✗ Get all users without token (should fail)
+- ✗ Get all users with invalid token (should fail)
+
+
+====================================
+COMPLETE TEST WORKFLOW
+====================================
+
+Step 1: Register a New User
+- Method: POST
+- URL: http://localhost:8082/api/register
+- Body:
+{
+  "username": "newuser",
+  "password": "secure123",
+  "fullName": "New User Name",
+  "email": "newuser@example.com",
+  "role": "USER"
+}
+
+Step 2: Login with New User
+- Method: POST
+- URL: http://localhost:8082/api/login
+- Body:
+{
+  "username": "newuser",
+  "password": "secure123"
+}
+- Copy the accessToken from response
+
+Step 3: Get All Users with Token
+- Method: GET
+- URL: http://localhost:8082/api/users
+- Header: Authorization: Bearer [paste accessToken here]
+
+Step 4: Logout
+- Method: POST
+- URL: http://localhost:8082/api/logout
+- Header: Authorization: Bearer [same accessToken]
+
+
+====================================
+POSTMAN ENVIRONMENT VARIABLES
+====================================
+
+Create a variable to store the access token:
+
+1. In Postman, go to: Environments -> Create new
+2. Add variable: accessToken
+3. After login, copy the accessToken from response
+4. Paste it in the accessToken variable value
+5. Use {{accessToken}} in Authorization header for other requests
+
+
+====================================
+SAMPLE DATA IN DATABASE (INITIAL)
+====================================
+
+Username: admin
+Password: password
+Role: ADMIN
+
+Username: user
+Password: password
+Role: USER
+
+
+====================================
+ERROR RESPONSES
+====================================
+
+Invalid Password:
+Status: 500
+{
+  "message": "Invalid password"
+}
+
+User Not Found:
+Status: 500
+{
+  "message": "User not found"
+}
+
+Duplicate Username:
+Status: 500
+{
+  "message": "could not execute statement; SQL [insert into users ...]"
+}
+
+
+====================================
+NOTES FOR TESTING
+====================================
+
+1. Make sure MariaDB is running on port 6200
+2. Make sure application is running on port 8082
+3. JWT token expires based on configured expiration time
+4. Passwords are encrypted with BCrypt
+5. Copy the full accessToken value from login response (without quotes)
+6. For Authorization header, use: Bearer [accessToken]
+7. All endpoints except login and register require valid JWT token (in future updates)
+
